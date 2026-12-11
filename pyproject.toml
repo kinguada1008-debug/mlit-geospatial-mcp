@@ -11,6 +11,7 @@ requires-python = ">=3.10"
 dependencies = [
     "anyio",
     "mcp<2",
+    "pydantic",
     "shapely",
     "pyproj",
     "requests",

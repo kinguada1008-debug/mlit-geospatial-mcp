@@ -533,6 +533,7 @@ source = { editable = "." }
 dependencies = [
     { name = "anyio" },
     { name = "mcp" },
+    { name = "pydantic" },
     { name = "pyproj", version = "3.7.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
     { name = "pyproj", version = "3.7.2", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version == '3.11.*'" },
     { name = "pyproj", version = "3.8.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
@@ -545,6 +546,7 @@ dependencies = [
 requires-dist = [
     { name = "anyio" },
     { name = "mcp", specifier = "<2" },
+    { name = "pydantic" },
     { name = "pyproj" },
     { name = "requests" },
     { name = "shapely" },

@@ -1,5 +1,6 @@
 anyio
 mcp<2
+pydantic
 shapely
 pyproj
 requests

@@ -38,6 +38,25 @@ class BaseRealEstateApi(BaseApi):
     """
 
     API_CONFIG = {}
+    OPTIONAL_PARAM_MAPPING: dict[str, str] = {}
+    STRIP_LEADING_ZEROS: bool = False
+
+    def _apply_optional_params(self, params: dict) -> dict:
+        """API固有の任意パラメータを req_body から解決してパラメータ辞書に付与する。"""
+        for api_key, req_key in self.OPTIONAL_PARAM_MAPPING.items():
+            value = self.req_body.get(req_key)
+            if value is not None:
+                if self.STRIP_LEADING_ZEROS:
+                    params[api_key] = (
+                        ",".join(str(v).lstrip("0") for v in value)
+                        if isinstance(value, list)
+                        else str(value).lstrip("0")
+                    )
+                else:
+                    params[api_key] = (
+                        ",".join(map(str, value)) if isinstance(value, list) else value
+                    )
+        return params
 
     @abstractmethod
     def _call_api(self):
@@ -106,7 +125,8 @@ class BasePointApi(BaseRealEstateApi):
 
     def _build_params(self, x, y):
         """APIリクエストのパラメータを構築する。サブクラスでオーバーライド可能。"""
-        return {"response_format": "geojson", "z": ZOOM, "x": x, "y": y}
+        params = {"response_format": "geojson", "z": ZOOM, "x": x, "y": y}
+        return self._apply_optional_params(params)
 
     def _process_data(self, data):
         if not data or not data.get("features"):
@@ -148,12 +168,13 @@ class BasePolygonApi(BaseRealEstateApi):
 
     def _build_params(self):
         """APIリクエストのパラメータを構築する。"""
-        return {
+        params = {
             "response_format": "geojson",
             "z": ZOOM,
             "x": self.converted["x"],
             "y": self.converted["y"],
         }
+        return self._apply_optional_params(params)
 
     def _process_data(self, data):
         if not data or not data.get("features"):

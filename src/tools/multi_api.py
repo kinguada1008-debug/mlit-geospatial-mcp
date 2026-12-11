@@ -26,7 +26,7 @@ API_SPEC = ApiSpec(
         "administrative_area_code",
         "welfare_facility_class_code",
         "welfare_facility_middle_class_code",
-        "welfare_facility_minors_class_code",
+        "welfare_facility_minor_class_code",
         "prefecture_code",
         "district_code",
         "save_file",
