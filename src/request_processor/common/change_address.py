@@ -55,13 +55,6 @@ PREFECTURE_CODES = {
 }
 
 
-def get_full_address(muni_cd: str, lv_01_nm: str) -> str:
-    pref_name = get_pref_name(muni_cd)
-    city_name = get_cityname(muni_cd)
-    district_name = get_district_name(lv_01_nm)
-    return f"{pref_name}{city_name}{district_name}"
-
-
 # 都道府県名取得
 def get_pref_name(muni_cd: str) -> str:
     pref_code = muni_cd[:2]

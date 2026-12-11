@@ -609,8 +609,6 @@ class TokyoSpatialDB:
 
         return base_carte
 
-    lookup_all = lookup_carte_7layers
-
     def evaluate_sorai_index(self, lat: float, lon: float) -> Dict[str, Any]:
         """
         指定座標 (lat, lon) の Sorai Index（独自指標・100点満点総合スコア）を単体評価して返却する。

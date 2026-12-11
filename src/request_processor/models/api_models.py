@@ -14,7 +14,6 @@ class RequestModel(BaseModel):
     coordinates: List[coodinatesItem]
     target_apis: Optional[List[int]] = None
     distance: Optional[int] = 425
-    landmap_distance: Optional[int] = 50
     price_classification: Optional[str] = None
     year: Optional[int] = datetime.now().year - 1
     quarter: Optional[int] = None
@@ -135,9 +134,3 @@ class RequestModel(BaseModel):
                 if not any(v in target_apis_list for v in required_values):
                     setattr(self, field_name, None)
         return self
-
-
-# レスポンスモデル
-class ResponseModel(BaseModel):
-    status: str
-    message: str
