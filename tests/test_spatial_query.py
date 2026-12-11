@@ -846,6 +846,41 @@ class TestTokyoSpatialDB(unittest.TestCase):
         finally:
             db.close()
 
+    def test_nearest_by_radius_east_west_cosine_and_circular_filter(self):
+        conn = self._create_empty_13layer_conn()
+        center_lat, center_lon = 35.6812, 139.7671
+
+        # Point A: ~1,048m due east (delta_lon=0.0116 > radius_km/111.0=0.01081 without cos(lat))
+        conn.execute(
+            "INSERT INTO land_price (id, price, change_rate, address, station_name, station_distance, lat, lon) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+            (1, 2500000, 3.2, "東側1km地点", "東京", 500, center_lat, center_lon + 0.0116),
+        )
+        conn.execute(
+            "INSERT INTO land_price_idx (id, minX, maxX, minY, maxY) VALUES (?, ?, ?, ?, ?)",
+            (1, center_lon + 0.0116, center_lon + 0.0116, center_lat, center_lat),
+        )
+
+        # Point B: BBOX corner ~1,490m away (inside R-tree BBOX, outside 1.2km circle)
+        conn.execute(
+            "INSERT INTO land_price (id, price, change_rate, address, station_name, station_distance, lat, lon) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+            (2, 1800000, 1.5, "対角線外1.49km地点", "茅場町", 700, center_lat + 0.0100, center_lon + 0.0110),
+        )
+        conn.execute(
+            "INSERT INTO land_price_idx (id, minX, maxX, minY, maxY) VALUES (?, ?, ?, ?, ?)",
+            (2, center_lon + 0.0110, center_lon + 0.0110, center_lat + 0.0100, center_lat + 0.0100),
+        )
+        conn.commit()
+
+        db = TokyoSpatialDB(conn)
+        try:
+            res = db._lookup_land_price(center_lat, center_lon, radius_km=1.2)
+            self.assertEqual(res["status"], "ok")
+            self.assertEqual(len(res["nearest"]), 1)
+            self.assertEqual(res["nearest"][0]["address"], "東側1km地点")
+            self.assertLessEqual(res["nearest"][0]["distance_from_query_m"], 1200)
+        finally:
+            db.close()
+
 
 if __name__ == "__main__":
     unittest.main()

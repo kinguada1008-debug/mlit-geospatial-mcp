@@ -6,9 +6,11 @@ from utils.const import RE_RGEOCODER_URL
 # 緯度経度から都道府県CD検索(国土地理院による逆ジオコーダ)
 def get_citycd(lat, lon):
     response = requests.get(
-        f"{RE_RGEOCODER_URL}?lat={lat}&lon={lon}",
+        RE_RGEOCODER_URL,
+        params={"lat": lat, "lon": lon},
         headers={"User-Agent": "REINS-Client"},
-        verify=False,
+        verify=True,
+        timeout=15,
     )
     if response.status_code == 200:
         result = response.json()

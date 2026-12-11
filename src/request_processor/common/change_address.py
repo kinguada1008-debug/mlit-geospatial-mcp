@@ -95,6 +95,8 @@ def get_libraryapi(pref_cd):
             "User-Agent": "REINS-Client",
             "Ocp-Apim-Subscription-Key": LIBRARY_API_KEY,
         },
-        verify=False,
+        verify=True,
+        timeout=30,
     )
+    response.raise_for_status()
     return response.json()

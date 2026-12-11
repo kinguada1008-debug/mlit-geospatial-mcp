@@ -8,12 +8,18 @@ logger = setup_logger(__name__)
 
 
 def get(
-    url: str, params: dict = None, response_type: str = "json", headers: dict = None
+    url: str,
+    params: dict = None,
+    response_type: str = "json",
+    headers: dict = None,
+    timeout: int = 30,
 ):
     headers = headers or {"Accept": "*/*"}
 
     try:
-        response = requests.get(url, headers=headers, params=params, verify=False)
+        response = requests.get(
+            url, headers=headers, params=params, verify=True, timeout=timeout
+        )
         response.raise_for_status()
 
         if response_type in ("json", "geojson"):

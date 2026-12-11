@@ -283,7 +283,9 @@ class TokyoSpatialDB:
         if not self._is_table_ready(table, f"{table}_idx"):
             return {"status": "not_loaded", "nearest": []}
 
-        delta_deg = radius_km / 111.0
+        delta_lat = radius_km / 111.0
+        cos_lat = max(math.cos(math.radians(lat)), 1e-6)
+        delta_lon = radius_km / (111.0 * cos_lat)
         cur = self.conn.cursor()
         try:
             cur.execute(
@@ -293,7 +295,7 @@ class TokyoSpatialDB:
                 JOIN {table} {alias} ON idx.id = {alias}.id
                 WHERE idx.minX >= ? AND idx.maxX <= ? AND idx.minY >= ? AND idx.maxY <= ?
                 """,
-                (lon - delta_deg, lon + delta_deg, lat - delta_deg, lat + delta_deg),
+                (lon - delta_lon, lon + delta_lon, lat - delta_lat, lat + delta_lat),
             )
             rows = cur.fetchall()
         except sqlite3.OperationalError:
@@ -302,10 +304,14 @@ class TokyoSpatialDB:
         if not rows:
             return {"status": empty_status, "nearest": []}
 
-        results = [
-            row_builder(r, round(haversine_distance_m(lat, lon, r["lat"], r["lon"])))
-            for r in rows
-        ]
+        max_dist_m = radius_km * 1000.0
+        results = []
+        for r in rows:
+            dist_m = haversine_distance_m(lat, lon, r["lat"], r["lon"])
+            if dist_m <= max_dist_m:
+                results.append(row_builder(r, round(dist_m)))
+        if not results:
+            return {"status": empty_status, "nearest": []}
         results.sort(key=lambda x: x["distance_from_query_m"])
         return {"status": "ok", "nearest": results[:limit]}
 

@@ -6,10 +6,13 @@ from utils.const import RGEOCODER_URL
 # 住所から緯度経度(国土地理院のジオコーダ)
 def get_latlon(full_addr):
     response = requests.get(
-        f"{RGEOCODER_URL}?q={full_addr}",
+        RGEOCODER_URL,
+        params={"q": full_addr},
         headers={"User-Agent": "REINS-Client"},
-        verify=False,
+        verify=True,
+        timeout=15,
     )
+    response.raise_for_status()
 
     result = response.json()
 
