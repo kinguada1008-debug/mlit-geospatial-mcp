@@ -1,6 +1,12 @@
+import sys
 import unittest
 from pathlib import Path
-from src.spatial_query import TokyoSpatialDB, haversine_distance_m
+
+_SRC_DIR = str(Path(__file__).resolve().parent.parent / "src")
+if _SRC_DIR not in sys.path:
+    sys.path.insert(0, _SRC_DIR)
+
+from spatial_query import TokyoSpatialDB, haversine_distance_m  # noqa: E402
 
 DB_PATH = Path(__file__).resolve().parent.parent / "data" / "tokyo_spatial.sqlite"
 
@@ -71,7 +77,7 @@ class TestTokyoSpatialDB(unittest.TestCase):
             db.close()
 
     def test_mesh250_calculation(self):
-        from src.spatial_query import latlon_to_mesh250
+        from spatial_query import latlon_to_mesh250
         # 南青山 (35.662846, 139.718817)
         code = latlon_to_mesh250(35.662846, 139.718817)
         self.assertEqual(len(code), 10)
@@ -465,11 +471,8 @@ class TestTokyoSpatialDB(unittest.TestCase):
             600,
         )
 
-    @unittest.skipUnless(DB_PATH.exists(), "tokyo_spatial.sqlite が存在しない場合はスキップ")
-    def test_lookup_station_or_address_ranking(self):
-        import json
-        import re
-        from src.spatial_query import normalize_location_query, extract_chome_label
+    def test_lookup_ranking_helpers_and_unloaded_fail_closed(self):
+        from spatial_query import extract_chome_label, normalize_location_query
 
         # 1. ヘルパー関数単体テスト
         self.assertEqual(
@@ -487,6 +490,22 @@ class TestTokyoSpatialDB(unittest.TestCase):
         self.assertEqual(normalize_location_query("恵比寿駅"), "恵比寿")
         self.assertEqual(normalize_location_query(""), "")
         self.assertEqual(normalize_location_query(None), "")
+
+        # 2. 未ロードDBでのFail-Closed検証
+        empty_db = TokyoSpatialDB(":memory:")
+        try:
+            res_not_loaded = empty_db.lookup_station_or_address_ranking("恵比寿")
+            self.assertEqual(res_not_loaded["status"], "not_loaded")
+            self.assertEqual(res_not_loaded["point_count"], 0)
+            self.assertEqual(res_not_loaded["ranked_locations"], [])
+            self.assertIsNone(res_not_loaded["area_summary"])
+        finally:
+            empty_db.close()
+
+    @unittest.skipUnless(DB_PATH.exists(), "tokyo_spatial.sqlite が存在しない場合はスキップ")
+    def test_lookup_station_or_address_ranking(self):
+        import json
+        import re
 
         db = TokyoSpatialDB(DB_PATH)
         try:
@@ -576,17 +595,6 @@ class TestTokyoSpatialDB(unittest.TestCase):
         finally:
             db.close()
 
-        # 7. 未ロードDBでのFail-Closed検証
-        empty_db = TokyoSpatialDB(":memory:")
-        try:
-            res_not_loaded = empty_db.lookup_station_or_address_ranking("恵比寿")
-            self.assertEqual(res_not_loaded["status"], "not_loaded")
-            self.assertEqual(res_not_loaded["point_count"], 0)
-            self.assertEqual(res_not_loaded["ranked_locations"], [])
-            self.assertIsNone(res_not_loaded["area_summary"])
-        finally:
-            empty_db.close()
-
     @unittest.skipUnless(DB_PATH.exists(), "tokyo_spatial.sqlite が存在しない場合はスキップ")
     def test_out_of_tokyo_coverage_fail_closed(self):
         """
@@ -649,7 +657,7 @@ class TestTokyoSpatialDB(unittest.TestCase):
         3) BBOX 外（札幌・大阪等）が確実に out_of_coverage / UNVERIFIED となること。
         """
         from shapely.geometry import box
-        from src.spatial_query import latlon_to_mesh250
+        from spatial_query import latlon_to_mesh250
 
         conn = self._create_empty_13layer_conn()
         # 港区周辺の用途地域ダミーを1件入れて zoning テーブルをロード済み状態にする

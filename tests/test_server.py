@@ -5,17 +5,28 @@ Fail-Closed tests verifying PEP 562 lazy loading in mlit-geospatial-mcp server.p
 
 from __future__ import annotations
 
+import os
 import subprocess
 import sys
 import unittest
+from pathlib import Path
 from unittest.mock import AsyncMock, MagicMock, patch
 
-# Ensure src is in sys.path
-sys.path.insert(0, "src")
-import server
+# Ensure src is in sys.path regardless of CWD
+_SRC_DIR = str(Path(__file__).resolve().parent.parent / "src")
+if _SRC_DIR not in sys.path:
+    sys.path.insert(0, _SRC_DIR)
+import server  # noqa: E402
 
 
 class TestServerLazyImports(unittest.TestCase):
+    def setUp(self) -> None:
+        self._saved_environ = os.environ.copy()
+
+    def tearDown(self) -> None:
+        os.environ.clear()
+        os.environ.update(self._saved_environ)
+
     def test_lazy_import_not_loaded_on_initial_import(self):
         """
         Verify that importing server in a clean subprocess does not load
@@ -23,7 +34,7 @@ class TestServerLazyImports(unittest.TestCase):
         """
         code = """
 import sys
-sys.path.insert(0, "src")
+sys.path.insert(0, sys.argv[1])
 import server
 
 # Verify request_processor.handler is NOT loaded into sys.modules
@@ -36,9 +47,10 @@ assert "request_processor" not in sys.modules, (
 sys.exit(0)
 """
         result = subprocess.run(
-            [sys.executable, "-c", code],
+            [sys.executable, "-c", code, _SRC_DIR],
             capture_output=True,
             text=True,
+            timeout=60,
         )
         self.assertEqual(
             result.returncode,

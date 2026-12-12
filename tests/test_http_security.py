@@ -1,9 +1,15 @@
 import pathlib
+import re
+import sys
 import unittest
 from unittest.mock import MagicMock, patch
 
-from request_processor.common import change_address, requester
-from utils import geocoder, reverse_geocoder
+_SRC_DIR = str(pathlib.Path(__file__).resolve().parent.parent / "src")
+if _SRC_DIR not in sys.path:
+    sys.path.insert(0, _SRC_DIR)
+
+from request_processor.common import change_address, requester  # noqa: E402
+from utils import geocoder, reverse_geocoder  # noqa: E402
 
 
 class TestHttpSecurity(unittest.TestCase):
@@ -68,9 +74,13 @@ class TestHttpSecurity(unittest.TestCase):
         offenders = [
             str(p.relative_to(src_root))
             for p in src_root.rglob("*.py")
-            if "verify=False" in p.read_text(encoding="utf-8", errors="ignore")
+            if re.search(r"verify\s*=\s*(?:False|0)(?!\.\d)\b", p.read_text(encoding="utf-8", errors="ignore"))
         ]
-        self.assertEqual(offenders, [], f"Found forbidden verify=False in: {offenders}")
+        self.assertEqual(
+            offenders,
+            [],
+            f"Found forbidden TLS verify disabled (verify=False/0) in: {offenders}",
+        )
 
 
 if __name__ == "__main__":

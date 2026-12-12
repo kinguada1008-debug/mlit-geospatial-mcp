@@ -1,13 +1,17 @@
 name: MLIT Geospatial MCP CI
 
 on:
+  push:
+    branches: [ main ]
   pull_request:
     branches: [ main ]
+  schedule:
+    - cron: '45 19 * * *'
   workflow_dispatch:
 
 concurrency:
   group: mlit-mcp-ci-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   quality-gate:
