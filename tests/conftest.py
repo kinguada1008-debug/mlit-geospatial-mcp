@@ -2,11 +2,11 @@
 
 from __future__ import annotations
 
-from collections.abc import Iterator
 import ipaddress
 import os
 import socket
 import tempfile
+from collections.abc import Iterator
 
 try:
     import pytest  # type: ignore[import-not-found]

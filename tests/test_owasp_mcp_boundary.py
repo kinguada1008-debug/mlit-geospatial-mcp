@@ -18,9 +18,9 @@ _SRC_DIR = _REPO_ROOT / "src"
 if str(_SRC_DIR) not in sys.path:
     sys.path.insert(0, str(_SRC_DIR))
 
+import server  # noqa: E402
 from request_processor.handler import handle_request  # noqa: E402
 from request_processor.models.api_models import RequestModel  # noqa: E402
-import server  # noqa: E402
 
 
 class TestOwaspMcpBoundary(unittest.TestCase):

@@ -291,6 +291,7 @@ class TestTokyoSpatialDB(unittest.TestCase):
 
     def test_coastal_depth_sorting_and_population_disclosure(self):
         from shapely.geometry import Point, box
+
         from scripts.build_tokyo_spatial_db import _extract_polygons
 
         # MultiPolygon 分割・穴あき・自己交差 (make_valid) テスト
@@ -418,6 +419,7 @@ class TestTokyoSpatialDB(unittest.TestCase):
 
     def test_compute_sorai_index_edge_cases_and_fail_closed(self):
         import json
+
         from spatial_query import compute_sorai_index
 
         # 1. 全欠測 ({}) 入力時に安全断定（「住居系地域」「リスクは低く抑えられています」）を出さずCランクにフェイルクローズすること
@@ -657,6 +659,7 @@ class TestTokyoSpatialDB(unittest.TestCase):
         3) BBOX 外（札幌・大阪等）が確実に out_of_coverage / UNVERIFIED となること。
         """
         from shapely.geometry import box
+
         from spatial_query import latlon_to_mesh250
 
         conn = self._create_empty_13layer_conn()

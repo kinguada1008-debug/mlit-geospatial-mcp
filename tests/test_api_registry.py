@@ -10,7 +10,7 @@ _SRC_DIR = str(Path(__file__).resolve().parent.parent / "src")
 if _SRC_DIR not in sys.path:
     sys.path.insert(0, _SRC_DIR)
 
-from request_processor.enums.api_enum import APIEnum, CLASS_MATRIX  # noqa: E402
+from request_processor.enums.api_enum import CLASS_MATRIX, APIEnum  # noqa: E402
 from request_processor.models.api_models import RequestModel  # noqa: E402
 from request_processor.service.apis.base_api import BasePointApi, BasePolygonApi  # noqa: E402
 from request_processor.service.apis.declarative_apis import DECLARATIVE_API_SPECS  # noqa: E402

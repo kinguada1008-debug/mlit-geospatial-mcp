@@ -11,6 +11,7 @@ import sqlite3
 import unicodedata
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Tuple, Union
+
 from shapely import wkb
 from shapely.geometry import Point
 
