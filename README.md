@@ -88,20 +88,16 @@ Claude MCPから不動産情報ライブラリAPIを統合的に呼び出すた�
    ```
    ※cloneのURLは、githubにてページ上部の「code」ボタンからコピーできます
 
-5. **仮想環境を作成 & 有効化**
-   * 仮想環境の作成・有効化を実施する   
+5. **仮想環境を作成 & 依存ライブラリをインストール**
+   * [uv](https://docs.astral.sh/uv/) を使用して依存関係を同期します
 （ディレクトリはそのままmlit-geospatial-mcp上で実施）
    ```bash
-   python -m venv .venv
-   .venv\Scripts\activate      # Windowsの場合
-   source .venv/bin/activate   # macOS/Linuxの場合
+   uv sync --frozen
    ```
-   (.venv) C:\Users\username\mlit-geospatial-mcp>の状態になれば成功です。
-
-6. **依存ライブラリをインストール**
-
+   テスト・Lint の実行：
    ```bash
-   pip install -r requirements.txt
+   uv run pytest
+   uv run ruff check .
    ```
    
 

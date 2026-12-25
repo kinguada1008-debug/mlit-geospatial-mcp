@@ -17,17 +17,16 @@ import argparse
 import builtins
 import datetime
 import fcntl
-import glob
 import json
 import os
 import re
-import shutil
 import sqlite3
 import struct
 import sys
 import zipfile
 from pathlib import Path
 from typing import Dict, List, Optional, Set, Tuple
+
 try:
     import geopandas as gpd
 except ImportError:
@@ -562,7 +561,7 @@ def process_flood(work_dir: Path, conn: sqlite3.Connection):
                     "INSERT INTO flood_risk_idx (id, minX, maxX, minY, maxY) VALUES (?, ?, ?, ?, ?)",
                     (row_id, bounds[0], bounds[2], bounds[1], bounds[3])
                 )
-        except Exception as e:
+        except Exception:
             continue
     conn.commit()
     print(f"   ✅ 洪水浸水想定 {inserted:,} 件完了")
@@ -1215,7 +1214,7 @@ def main():
 
                 tmp_path.replace(out_path)
                 db_size_mb = out_path.stat().st_size / (1024 * 1024)
-                print(f"\n🎉 全13系統の統合ビルド・整合性検証（integrity_check=ok）成功！")
+                print("\n🎉 全13系統の統合ビルド・整合性検証（integrity_check=ok）成功！")
                 print(f"📊 データベースサイズ: {db_size_mb:.2f} MB")
                 return
 

@@ -21,6 +21,12 @@ dependencies = [
 pythonpath = [".", "src"]
 testpaths = ["tests"]
 
+[dependency-groups]
+dev = [
+    "pytest>=8.0.0",
+    "ruff>=0.15.0",
+]
+
 [tool.ruff]
 line-length = 120
 target-version = "py310"
